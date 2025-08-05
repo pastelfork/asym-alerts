@@ -9,12 +9,14 @@ from web3 import AsyncWeb3, Web3, WebSocketProvider
 from configs.usdaf import filters
 from utils.discord_bot import send_message_to_channel
 from utils.open_trove_handler import OpenTroveResult, handle_open_trove_event
+from utils.telegram_bot import send_message_to_tg
 
 install()
 
 load_dotenv()
 
 MAINNET_WS_RPC_URL = os.getenv("MAINNET_WS_RPC_URL")
+NOTIFY_TG = os.getenv("NOTIFY_TG")
 
 
 async def main():
@@ -38,14 +40,30 @@ async def main():
             if not open_trove_result:
                 continue
 
-            await send_message_to_channel(
-                coll_name=open_trove_result.coll_name,
-                coll_amount=open_trove_result.coll_amount,
-                coll_price=open_trove_result.coll_price,
-                debt_amount=open_trove_result.debt_amount,
-                interest_rate=open_trove_result.interest_rate,
-                txn_hash=open_trove_result.txn_hash,
-            )
+            try:
+                await send_message_to_channel(
+                    coll_name=open_trove_result.coll_name,
+                    coll_amount=open_trove_result.coll_amount,
+                    coll_price=open_trove_result.coll_price,
+                    debt_amount=open_trove_result.debt_amount,
+                    interest_rate=open_trove_result.interest_rate,
+                    txn_hash=open_trove_result.txn_hash,
+                )
+            except Exception as e:
+                print(f"[DEBUG] ❌ Discord error: {e}")
+
+            if NOTIFY_TG:
+                try:
+                    await send_message_to_tg(
+                        coll_name=open_trove_result.coll_name,
+                        coll_amount=open_trove_result.coll_amount,
+                        coll_price=open_trove_result.coll_price,
+                        debt_amount=open_trove_result.debt_amount,
+                        interest_rate=open_trove_result.interest_rate,
+                        txn_hash=open_trove_result.txn_hash,
+                    )
+                except Exception as e:
+                    print(f"[DEBUG] ❌ Telegram error: {e}")
 
 
 if __name__ == "__main__":
