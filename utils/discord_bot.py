@@ -38,7 +38,8 @@ def format_message(
     weeks: int,
     txn_hash: str | None = None,
 ) -> str:
+    amount_str = f"{round(amount, 2):,}"
     txn_link_str = f"\n[TX](https://etherscan.io/tx/{txn_hash})" if txn_hash else ""
     emoji_str = "💠" * min(max(int(amount * 0.05), 1), 162)
-    message = f"**ASF Lock!** \n{emoji_str} \n**ASF Locked:** {amount} ASF \n**Duration:** {weeks} weeks {txn_link_str}"
+    message = f"**ASF Lock!** \n{emoji_str} \n**ASF Locked:** {amount_str} ASF \n**Duration:** {weeks} weeks {txn_link_str}"
     return message
