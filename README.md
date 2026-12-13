@@ -8,4 +8,4 @@
 | `trove-monitor/` | usdaf-trove-monitor |
 | `stats-bot/` | asym-stats-bot |
 
-Each folder keeps its own history; `git log -- <folder>` shows it.
+Each folder's original history is kept. To see it, find the folder's merge commit with `git log --oneline --merges`, then run `git log <merge>^2`.
